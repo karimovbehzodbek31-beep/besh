@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLTIN ZAR — Ayollar uchun tilla buyumlari do'koni</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #FAF8F5;
+            color: #1F1B18;
+        }
+        .font-serif-luxury {
+            font-family: 'Playfair Display', serif;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #B8860B 100%);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #C59B27 0%, #9E7812 100%);
+            transition: all 0.3s ease;
+        }
+        .gold-btn:hover {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -5px rgba(197, 155, 39, 0.4);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -10px rgba(31, 27, 24, 0.1);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FAF8F5; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 3px; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-[#1F1B18] text-amber-100 text-xs py-2 px-4 text-center tracking-wide">
+        <span>✨ Toshkent bo‘ylab 2 soatda bepul yetkazib berish • 12 oygacha 0% boshlang‘ich to‘lovsiz nasiya</span>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-amber-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                    <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center shadow-sm">
+                        <i class="fa-regular fa-gem text-[#1F1B18] text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif-luxury text-2xl font-bold tracking-wider text-[#1F1B18]">OLTIN ZAR</span>
+                        <span class="block text-[10px] uppercase tracking-[0.2em] text-amber-700 font-semibold">Fine Jewelry</span>
+                    </div>
+                </div>
+
+                <!-- Search Input (Desktop) -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" oninput="filterProducts()" placeholder="Uzuk, zirak, briliant qidirish..." 
+                            class="w-full pl-10 pr-4 py-2.5 bg-[#FAF8F5] border border-amber-200/80 rounded-full text-sm focus:outline-none focus:border-amber-500 transition">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-amber-700/60 text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <button onclick="openCalcModal()" class="hidden sm:flex items-center gap-2 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-full transition">
+                        <i class="fa-solid fa-calculator text-amber-600"></i>
+                        <span>Tilla kalkulyatori</span>
+                    </button>
+
+                    <button onclick="toggleFavoritesView()" id="favNavBtn" class="relative p-2.5 text-stone-700 hover:text-amber-700 transition" title="Saralanganlar">
+                        <i class="fa-regular fa-heart text-xl"></i>
+                        <span id="favCount" class="hidden absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="openCart()" class="relative flex items-center gap-2 bg-[#1F1B18] hover:bg-stone-800 text-white px-4 py-2.5 rounded-full text-sm font-medium transition shadow-sm">
+                        <i class="fa-solid fa-bag-shopping text-amber-400"></i>
+                        <span class="hidden sm:inline">Savat</span>
+                        <span id="cartCount" class="bg-amber-500 text-[#1F1B18] text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="pb-3 md:hidden">
+                <div class="relative w-full">
+                    <input type="text" id="searchInputMobile" oninput="syncSearch(this.value)" placeholder="Mahsulot nomi bo‘yicha qidirish..." 
+                        class="w-full pl-10 pr-4 py-2 bg-[#FAF8F5] border border-amber-200 rounded-full text-sm focus:outline-none focus:border-amber-500">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-amber-700/60 text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden bg-[#1F1B18] text-white">
+        <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:20px_20px]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 relative z-10">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-medium">
+                        <i class="fa-solid fa-certificate"></i>
+                        <span>Davlat asillik palatasi tamg‘asi bilan kafolatlangan</span>
+                    </div>
+                    <h1 class="font-serif-luxury text-3xl sm:text-5xl font-bold leading-tight text-amber-50">
+                        Nafislik va abadiy go‘zallik <span class="text-amber-400 italic">sizning qo‘lingizda</span>
+                    </h1>
+                    <p class="text-stone-300 text-sm sm:text-base max-w-lg leading-relaxed">
+                        Ayollar uchun 585 va 750 probali sof oltin uzuklar, briliant ko‘zli ziraklar va maxsus sovg‘a to‘plamlari. Har bir buyum sertifikat va hashamatli qutida yetkaziladi.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="#catalog" class="gold-btn text-[#1F1B18] font-bold px-6 py-3 rounded-full text-sm inline-flex items-center gap-2">
+                            <span>Katalogni ko‘rish</span>
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </a>
+                        <button onclick="openCalcModal()" class="px-5 py-3 rounded-full text-sm font-medium border border-amber-400/40 text-amber-200 hover:bg-amber-400/10 transition">
+                            Bugungi tilla narxi: 1 150 000 so‘m/g
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden md:flex justify-end">
+                    <div class="relative w-80 h-80 rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-2xl">
+                        <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=80" alt="Oltin uzuk" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4">
+                            <p class="text-amber-300 text-xs font-semibold">Yangi kolleksiya 2026</p>
+                            <p class="text-white font-serif-luxury text-lg">«Malika» Briliant To‘plami</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Catalog Section -->
+    <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Filters Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-amber-200/60">
+            <!-- Categories -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 no-scrollbar" id="categoryButtons">
+                <button onclick="setCategory('all')" class="cat-btn active px-4 py-2 rounded-full text-sm font-semibold bg-[#1F1B18] text-white transition whitespace-nowrap">Barchasi</button>
+                <button onclick="setCategory('uzuk')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-amber-200 text-stone-700 hover:border-amber-500 transition whitespace-nowrap">💍 Uzuklar</button>
+                <button onclick="setCategory('zirak')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-amber-200 text-stone-700 hover:border-amber-500 transition whitespace-nowrap">✨ Ziraklar</button>
+                <button onclick="setCategory('marjon')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-amber-200 text-stone-700 hover:border-amber-500 transition whitespace-nowrap">📿 Marjon va zanjirlar</button>
+                <button onclick="setCategory('bilaguzuk')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-amber-200 text-stone-700 hover:border-amber-500 transition whitespace-nowrap">💫 Bilaguzuklar</button>
+                <button onclick="setCategory('toplam')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-amber-200 text-stone-700 hover:border-amber-500 transition whitespace-nowrap">🎁 To‘plamlar</button>
+            </div>
+
+            <!-- Proba & Sort -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center bg-white border border-amber-200 rounded-full p-1 text-xs font-semibold">
+                    <button onclick="setProba('all')" class="proba-btn px-3 py-1.5 rounded-full bg-amber-500 text-white transition">Barcha proba</button>
+                    <button onclick="setProba('585')" class="proba-btn px-3 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">585 proba</button>
+                    <button onclick="setProba('750')" class="proba-btn px-3 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">750 proba</button>
+                </div>
+
+                <select id="sortSelect" onchange="filterProducts()" class="bg-white border border-amber-200 rounded-full px-4 py-2 text-xs font-semibold text-stone-700 focus:outline-none focus:border-amber-500">
+                    <option value="default">Saralash: Mashhur</option>
+                    <option value="price-asc">Arzonroqdan qimmatroqqa</option>
+                    <option value="price-desc">Qimmatroqdan arzonroqqa</option>
+                    <option value="weight-desc">Vazni og‘irroq</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="flex items-center justify-between my-6">
+            <h2 id="catalogTitle" class="font-serif-luxury text-2xl font-bold text-[#1F1B18]">Barcha tilla buyumlar</h2>
+            <span id="itemsCount" class="text-sm text-stone-500 font-medium">8 ta mahsulot</span>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Products injected by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="w-16 h-16 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-regular fa-gem"></i>
+            </div>
+            <h3 class="text-lg font-bold text-stone-800">Hech narsa topilmadi</h3>
+            <p class="text-sm text-stone-500 mt-1">Qidiruv so‘zini yoki filtrlarni o‘zgartirib ko‘ring.</p>
+            <button onclick="resetFilters()" class="mt-4 px-5 py-2 bg-[#1F1B18] text-white text-sm rounded-full">Filtrlarni tozalash</button>
+        </div>
+    </main>
+
+    <!-- Trust Features -->
+    <section class="bg-white border-t border-amber-100 py-12 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0 text-xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-stone-900">100% Asillik kafolati</h4>
+                    <p class="text-sm text-stone-500 mt-1">Har bir buyumda O‘zbekiston Davlat asillik palatasi tamg‘asi va rasmiy birkasi mavjud.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0 text-xl">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-stone-900">Qulay muddatli to‘lov</h4>
+                    <p class="text-sm text-stone-500 mt-1">Uzum Nasiya, Alif yoki Click orqali pasportning o‘ziga 3, 6, 12 oyga bo‘lib to‘lash imkoniyati.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0 text-xl">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-stone-900">Hashamatli sovg‘a qutisi</h4>
+                    <p class="text-sm text-stone-500 mt-1">Barcha buyurtmalar maxsus baxmal quti, tozalovchi salfetka va tabriknoma bilan bepul qadoqlanadi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#1F1B18] text-stone-400 py-10 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-regular fa-gem text-amber-400"></i>
+                <span class="font-serif-luxury text-lg font-bold text-white">OLTIN ZAR</span>
+                <span class="text-xs text-stone-500 ml-2">© 2026 Barcha huquqlar himoyalangan</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <span><i class="fa-solid fa-phone text-amber-400 mr-1.5"></i> +998 (71) 200-55-85</span>
+                <span><i class="fa-solid fa-location-dot text-amber-400 mr-1.5"></i> Toshkent sh., Amir Temur ko‘chasi</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl animate-fade-in">
+            <div class="grid md:grid-cols-2">
+                <div class="relative h-64 md:h-auto bg-stone-100">
+                    <img id="modalImg" src="" alt="" class="w-full h-full object-cover">
+                    <span id="modalProbaBadge" class="absolute top-4 left-4 bg-[#1F1B18]/90 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">585 Proba</span>
+                </div>
+                <div class="p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start gap-2">
+                            <span id="modalCategory" class="text-xs uppercase tracking-wider text-amber-700 font-bold">Uzuk</span>
+                            <button onclick="closeProductModal()" class="text-stone-400 hover:text-stone-800 text-xl leading-none">&times;</button>
+                        </div>
+                        <h3 id="modalTitle" class="font-serif-luxury text-2xl font-bold text-stone-900 mt-1">Mahsulot nomi</h3>
+                        <p id="modalPrice" class="text-xl font-bold text-amber-700 mt-2">0 so‘m</p>
+                        <p id="modalInstallment" class="text-xs text-emerald-700 bg-emerald-50 inline-block px-2.5 py-1 rounded-md font-medium mt-1">Oyiga 0 so‘mdan (12 oy)</p>
+                        
+                        <p id="modalDesc" class="text-sm text-stone-600 mt-4 leading-relaxed"></p>
+
+                        <!-- Specs -->
+                        <div class="grid grid-cols-2 gap-2 bg-[#FAF8F5] p-3 rounded-xl border border-amber-100 mt-4 text-xs">
+                            <div><span class="text-stone-400">Vazni:</span> <strong id="modalWeight" class="text-stone-800">0 g</strong></div>
+                            <div><span class="text-stone-400">Tosh turi:</span> <strong id="modalStone" class="text-stone-800">Briliant</strong></div>
+                            <div><span class="text-stone-400">Rangi:</span> <strong id="modalColor" class="text-stone-800">Qizil oltin</strong></div>
+                            <div><span class="text-stone-400">Kafolat:</span> <strong class="text-stone-800">Umrbod</strong></div>
+                        </div>
+
+                        <!-- Size Selector -->
+                        <div class="mt-4">
+                            <label id="modalSizeLabel" class="block text-xs font-bold text-stone-700 mb-2">O‘lchamni tanlang:</label>
+                            <div id="modalSizes" class="flex flex-wrap gap-2">
+                                <!-- Sizes injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-stone-100 flex gap-3">
+                        <button id="modalAddToCartBtn" class="flex-1 gold-btn text-[#1F1B18] font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span>Savatga qo‘shish</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Drawer -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="p-6 border-b border-stone-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-bag-shopping text-amber-600 text-lg"></i>
+                    <h3 class="font-serif-luxury text-xl font-bold">Sizning savatingiz</h3>
+                </div>
+                <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600">&times;</button>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Items injected by JS -->
+            </div>
+
+            <!-- Checkout Form & Summary -->
+            <div id="cartFooter" class="p-6 bg-[#FAF8F5] border-t border-amber-200/60 space-y-4">
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-stone-500">
+                        <span>Yetkazib berish:</span>
+                        <span class="text-emerald-600 font-semibold">Bepul</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-stone-900 pt-1">
+                        <span>Jami summa:</span>
+                        <span id="cartTotalSum" class="text-amber-800">0 so‘m</span>
+                    </div>
+                </div>
+
+                <!-- Quick Order Form -->
+                <form onsubmit="submitOrder(event)" class="space-y-3 pt-2 border-t border-amber-200/60">
+                    <input type="text" id="custName" required placeholder="Ismingiz" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:border-amber-500">
+                    <input type="tel" id="custPhone" required placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:border-amber-500">
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1.5">To‘lov usuli:</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payMethod" value="Click / Payme" checked class="peer hidden">
+                                <div class="text-center py-2 px-1 rounded-lg border border-stone-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900">Click / Payme</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payMethod" value="Uzum Nasiya" class="peer hidden">
+                                <div class="text-center py-2 px-1 rounded-lg border border-stone-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900">Uzum Nasiya</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payMethod" value="Naqd (Kuryerga)" class="peer hidden">
+                                <div class="text-center py-2 px-1 rounded-lg border border-stone-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-900">Naqd pul</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full gold-btn text-[#1F1B18] font-bold py-3.5 rounded-xl text-sm shadow-md">
+                        Buyurtmani rasmiylashtirish
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gold Price Calculator Modal -->
+    <div id="calcModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex justify-between items-center pb-4 border-b border-stone-100">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-amber-600"></i>
+                    <h3 class="font-serif-luxury text-xl font-bold">Tilla narxi kalkulyatori</h3>
+                </div>
+                <button onclick="closeCalcModal()" class="text-stone-400 hover:text-stone-800 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div class="mt-5 space-y-4">
+                <p class="text-xs text-stone-500">Bugungi kundagi 1 gramm oltin narxi asosida buyum qiymatini taxminiy hisoblang:</p>
+                
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5">Proba turini tanlang:</label>
+                    <select id="calcProba" onchange="calculateGold()" class="w-full p-3 bg-[#FAF8F5] border border-amber-200 rounded-xl text-sm font-semibold">
+                        <option value="1150000">585 Proba — 1 150 000 so‘m / gramm</option>
+                        <option value="1480000">750 Proba — 1 480 000 so‘m / gramm</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5">Vaznini kiriting (grammda):</label>
+                    <input type="number" id="calcWeight" value="3.5" step="0.1" min="0.5" oninput="calculateGold()" 
+                        class="w-full p-3 bg-[#FAF8F5] border border-amber-200 rounded-xl text-sm font-bold">
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+                    <span class="text-xs text-amber-800 font-medium">Taxminiy qiymati:</span>
+                    <div id="calcResult" class="text-2xl font-bold text-[#1F1B18] mt-1">4 025 000 so‘m</div>
+                    <span id="calcMonthly" class="text-xs text-emerald-700 font-medium block mt-1">12 oyga: ~335 400 so‘m/oy</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#1F1B18] text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm border border-amber-500/30">
+        <i class="fa-solid fa-circle-check text-amber-400 text-lg"></i>
+        <span id="toastMsg">Savatga qo‘shildi!</span>
+    </div>
+
+    <script>
+        // Jewelry Catalog Data
+        const products = [
+            {
+                id: 1,
+                name: "«Nilufar» Briliant ko‘zli uzuk",
+                category: "uzuk",
+                categoryName: "Uzuklar",
+                proba: "585",
+                weight: 2.8,
+                price: 3450000,
+                stone: "Tabiiy briliant (0.15 ct)",
+                color: "Qizil oltin",
+                sizes: ["16", "16.5", "17", "17.5", "18"],
+                sizeLabel: "Uzuk o‘lchami:",
+                image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80",
+                desc: "Nozik dizayndagi klassik unashtiruv va kundalik taqish uchun mo‘ljallangan 585 probali sof oltin uzuk."
+            },
+            {
+                id: 2,
+                name: "«Shabnam» Halqali tilla zirak",
+                category: "zirak",
+                categoryName: "Ziraklar",
+                proba: "585",
+                weight: 3.4,
+                price: 3980000,
+                stone: "Fianit toshlar",
+                color: "Sariq oltin",
+                sizes: ["Standart qulf"],
+                sizeLabel: "Qulf turi:",
+                image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80",
+                desc: "Inglizcha mustahkam qulfli, yuzni yanada yorqin ko‘rsatuvchi nafis ayollar ziragi."
+            },
+            {
+                id: 3,
+                name: "«Malika» Yurakchali marjon",
+                category: "marjon",
+                categoryName: "Marjon va zanjirlar",
+                proba: "750",
+                weight: 4.1,
+                price: 6150000,
+                stone: "Sadaf va briliant",
+                color: "Oq va sariq oltin",
+                sizes: ["40 sm", "45 sm", "50 sm"],
+                sizeLabel: "Zanjir uzunligi:",
+                image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80",
+                desc: "Yuqori 750 probali italyan uslubidagi nafis kulonli zanjir. Yaqinlaringiz uchun unutilmas sovg‘a."
+            },
+            {
+                id: 4,
+                name: "«Baxor» Tilla bilaguzuk",
+                category: "bilaguzuk",
+                categoryName: "Bilaguzuklar",
+                proba: "585",
+                weight: 5.2,
+                price: 5950000,
+                stone: "Toshsiz (Silliq)",
+                color: "Qizil oltin",
+                sizes: ["17 sm", "18 sm", "19 sm"],
+                sizeLabel: "Bilak o‘lchami:",
+                image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80",
+                desc: "Qo‘lda nafis tovlanuvchi mustahkam o‘rimli ayollar bilaguzugi."
+            },
+            {
+                id: 5,
+                name: "«Sevgi» To‘y va bazm to‘plami",
+                category: "toplam",
+                categoryName: "To‘plamlar",
+                proba: "750",
+                weight: 8.6,
+                price: 12900000,
+                stone: "Briliant va zumrad",
+                color: "Sariq oltin",
+                sizes: ["16.5", "17", "17.5"],
+                sizeLabel: "Uzuk o‘lchami:",
+                image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80",
+                desc: "Uzuk va zirakdan iborat hashamatli bayramona to‘plam. Maxsus sertifikat bilan taqdim etiladi."
+            },
+            {
+                id: 6,
+                name: "«Zulxumor» Keng naqshli uzuk",
+                category: "uzuk",
+                categoryName: "Uzuklar",
+                proba: "585",
+                weight: 4.5,
+                price: 5180000,
+                stone: "Olmos qirrali ishlov",
+                color: "Qizil oltin",
+                sizes: ["17", "17.5", "18", "18.5", "19"],
+                sizeLabel: "Uzuk o‘lchami:",
+                image: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=600&q=80",
+                desc: "Sharqona naqshlar va zamonaviy olmos qirrali sayqal uyg‘unligidagi muhtasham uzuk."
+            },
+            {
+                id: 7,
+                name: "«Yulduz» Tomchi shaklidagi zirak",
+                category: "zirak",
+                categoryName: "Ziraklar",
+                proba: "750",
+                weight: 3.9,
+                price: 5850000,
+                stone: "Tabiiy briliant",
+                color: "Oq oltin",
+                sizes: ["Standart qulf"],
+                sizeLabel: "Qulf turi:",
+                image: "https://images.unsplash.com/photo-1635767798638-3e25273a8236?auto=format&fit=crop&w=600&q=80",
+                desc: "Oq oltindan ishlangan oqshom liboslariga mos keluvchi yorqin briliant ziraklar."
+            },
+            {
+                id: 8,
+                name: "«Marvarid» Nozik zanjir-bilaguzuk",
+                category: "bilaguzuk",
+                categoryName: "Bilaguzuklar",
+                proba: "585",
+                weight: 2.9,
+                price: 3350000,
+                stone: "Tabiiy daryo marvaridi",
+                color: "Sariq oltin",
+                sizes: ["16.5 sm", "17.5 sm", "18.5 sm"],
+                sizeLabel: "Bilak o‘lchami:",
+                image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=600&q=80",
+                desc: "Tabiiy marvarid donachalari bilan bezatilgan yengil va nazokatli bilaguzuk."
+            }
+        ];
+
+        // State
+        let currentCategory = 'all';
+        let currentProba = 'all';
+        let showFavoritesOnly = false;
+        let favorites = [];
+        let cart = [];
+        let selectedSize = '';
+
+        // Format currency
+        function formatSum(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+        }
+
+        // Render Products
+        function renderProducts(list) {
+            const grid = document.getElementById('productGrid');
+            const empty = document.getElementById('emptyState');
+            const countLabel = document.getElementById('itemsCount');
+
+            countLabel.textContent = `${list.length} ta mahsulot`;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = list.map(p => {
+                const isFav = favorites.includes(p.id);
+                const monthly = Math.round(p.price / 12);
+                return `
+                <div class="bg-white rounded-2xl border border-amber-100 overflow-hidden card-hover flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-60 overflow-hidden bg-stone-100 cursor-pointer" onclick="openProductModal(${p.id})">
+                            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <span class="absolute top-3 left-3 bg-[#1F1B18]/85 backdrop-blur-xs text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                                ${p.proba} Proba • ${p.weight} g
+                            </span>
+                            <button onclick="event.stopPropagation(); toggleFavorite(${p.id})" 
+                                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-sm transition">
+                                <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-stone-600'}"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-4">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">${p.categoryName}</span>
+                            <h3 onclick="openProductModal(${p.id})" class="font-serif-luxury text-lg font-bold text-stone-900 mt-0.5 cursor-pointer hover:text-amber-700 transition line-clamp-1">
+                                ${p.name}
+                            </h3>
+                            <p class="text-xs text-stone-500 mt-1">${p.stone}</p>
+                            
+                            <div class="mt-3 pt-3 border-t border-stone-100">
+                                <div class="text-lg font-bold text-[#1F1B18]">${formatSum(p.price)}</div>
+                                <div class="text-[11px] text-emerald-700 font-medium mt-0.5">
+                                    Muddatli to‘lov: ${formatSum(monthly)} / oy
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 flex gap-2">
+                        <button onclick="openProductModal(${p.id})" class="flex-1 py-2.5 px-3 rounded-xl border border-amber-300 text-amber-900 hover:bg-amber-50 text-xs font-bold transition">
+                            Tanlash
+                        </button>
+                        <button onclick="quickAddToCart(${p.id})" class="py-2.5 px-3.5 rounded-xl bg-[#1F1B18] hover:bg-amber-600 text-white text-xs font-bold transition" title="Tezkor savatga qo'shish">
+                            <i class="fa-solid fa-cart-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Filter & Sort Logic
+        function filterProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const sortVal = document.getElementById('sortSelect').value;
+
+            let filtered = products.filter(p => {
+                const matchCat = currentCategory === 'all' || p.category === currentCategory;
+                const matchProba = currentProba === 'all' || p.proba === currentProba;
+                const matchFav = !showFavoritesOnly || favorites.includes(p.id);
+                const matchSearch = p.name.toLowerCase().includes(query) || 
+                                    p.stone.toLowerCase().includes(query) || 
+                                    p.categoryName.toLowerCase().includes(query);
+                return matchCat && matchProba && matchFav && matchSearch;
+            });
+
+            if (sortVal === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            if (sortVal === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+            if (sortVal === 'weight-desc') filtered.sort((a, b) => b.weight - a.weight);
+
+            renderProducts(filtered);
+        }
+
+        function syncSearch(val) {
+            document.getElementById('searchInput').value = val;
+            filterProducts();
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            showFavoritesOnly = false;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-[#1F1B18]', 'text-white', 'font-semibold');
+                btn.classList.add('bg-white', 'text-stone-700', 'font-medium');
+            });
+            event.target.classList.remove('bg-white', 'text-stone-700', 'font-medium');
+            event.target.classList.add('bg-[#1F1B18]', 'text-white', 'font-semibold');
+
+            const titles = {
+                'all': 'Barcha tilla buyumlar',
+                'uzuk': 'Ayollar uchun tilla uzuklar',
+                'zirak': 'Tilla va briliant ziraklar',
+                'marjon': 'Marjon va tilla zanjirlar',
+                'bilaguzuk': 'Ayollar bilaguzuklari',
+                'toplam': 'Maxsus tilla to‘plamlar'
+            };
+            document.getElementById('catalogTitle').textContent = titles[cat] || 'Katalog';
+            filterProducts();
+        }
+
+        function setProba(proba) {
+            currentProba = proba;
+            document.querySelectorAll('.proba-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-white');
+                btn.classList.add('text-stone-600');
+            });
+            event.target.classList.remove('text-stone-600');
+            event.target.classList.add('bg-amber-500', 'text-white');
+            filterProducts();
+        }
+
+        function resetFilters() {
+            currentCategory = 'all';
+            currentProba = 'all';
+            showFavoritesOnly = false;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchInputMobile').value = '';
+            document.getElementById('sortSelect').value = 'default';
+            document.getElementById('catalogTitle').textContent = 'Barcha tilla buyumlar';
+            filterProducts();
+        }
+
+        // Favorites
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+                showToast("Saralanganlardan olib tashlandi");
+            } else {
+                favorites.push(id);
+                showToast("Saralanganlarga qo‘shildi ❤️");
+            }
+            const badge = document.getElementById('favCount');
+            badge.textContent = favorites.length;
+            badge.classList.toggle('hidden', favorites.length === 0);
+            filterProducts();
+        }
+
+        function toggleFavoritesView() {
+            showFavoritesOnly = !showFavoritesOnly;
+            document.getElementById('catalogTitle').textContent = showFavoritesOnly ? 'Saralangan buyumlar ❤️' : 'Barcha tilla buyumlar';
+            filterProducts();
+        }
+
+        // Product Modal
+        function openProductModal(id) {
+            const p = products.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('modalImg').src = p.image;
+            document.getElementById('modalProbaBadge').textContent = `${p.proba} Proba`;
+            document.getElementById('modalCategory').textContent = p.categoryName;
+            document.getElementById('modalTitle').textContent = p.name;
+            document.getElementById('modalPrice').textContent = formatSum(p.price);
+            document.getElementById('modalInstallment').textContent = `Oyiga ${formatSum(Math.round(p.price / 12))} dan (12 oy)`;
+            document.getElementById('modalDesc').textContent = p.desc;
+            document.getElementById('modalWeight').textContent = `${p.weight} gramm`;
+            document.getElementById('modalStone').textContent = p.stone;
+            document.getElementById('modalColor').textContent = p.color;
+            document.getElementById('modalSizeLabel').textContent = p.sizeLabel;
+
+            selectedSize = p.sizes[0];
+            const sizesContainer = document.getElementById('modalSizes');
+            sizesContainer.innerHTML = p.sizes.map((s, idx) => `
+                <button type="button" onclick="selectSize(this, '${s}')" 
+                    class="size-chip px-3 py-1.5 rounded-lg border text-xs font-bold transition ${idx === 0 ? 'border-amber-600 bg-amber-50 text-amber-900' : 'border-stone-200 text-stone-600 hover:border-amber-400'}">
+                    ${s}
+                </button>
+            `).join('');
+
+            document.getElementById('modalAddToCartBtn').onclick = () => {
+                addToCart(p.id, selectedSize);
+                closeProductModal();
+            };
+
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function selectSize(btn, size) {
+            selectedSize = size;
+            document.querySelectorAll('.size-chip').forEach(el => {
+                el.classList.remove('border-amber-600', 'bg-amber-50', 'text-amber-900');
+                el.classList.add('border-stone-200', 'text-stone-600');
+            });
+            btn.classList.remove('border-stone-200', 'text-stone-600');
+            btn.classList.add('border-amber-600', 'bg-amber-50', 'text-amber-900');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        // Cart Logic
+        function quickAddToCart(id) {
+            const p = products.find(item => item.id === id);
+            if (p) addToCart(p.id, p.sizes[0]);
+        }
+
+        function addToCart(id, size) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id && item.size === size);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, size, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`«${product.name}» savatga qo‘shildi`);
+        }
+
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalSum = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            document.getElementById('cartCount').textContent = totalItems;
+            document.getElementById('cartTotalSum').textContent = formatSum(totalSum);
+
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartFooter');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 text-stone-400">
+                        <i class="fa-solid fa-bag-shopping text-4xl mb-3 text-amber-200"></i>
+                        <p class="font-medium text-stone-600">Savatingiz hozircha bo‘sh</p>
+                        <p class="text-xs mt-1">Katalogdan o‘zingizga yoqqan tilla buyumni tanlang</p>
+                    </div>`;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="flex gap-3 bg-[#FAF8F5] p-3 rounded-2xl border border-amber-100">
+                    <img src="${item.image}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-bold text-stone-900 truncate">${item.name}</h4>
+                        <p class="text-xs text-stone-500">${item.proba} proba • O‘lcham: ${item.size}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-xs font-bold text-amber-800">${formatSum(item.price * item.qty)}</span>
+                            <div class="flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2 py-0.5">
+                                <button onclick="changeQty(${idx}, -1)" class="text-stone-500 hover:text-black font-bold">-</button>
+                                <span class="text-xs font-bold">${item.qty}</span>
+                                <button onclick="changeQty(${idx}, 1)" class="text-stone-500 hover:text-black font-bold">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCart() {
+            updateCartUI();
+            document.getElementById('cartDrawer').classList.remove('hidden');
+        }
+
+        function closeCart() {
+            document.getElementById('cartDrawer').classList.add('hidden');
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const payMethod = document.querySelector('input[name="payMethod"]:checked').value;
+
+            cart = [];
+            updateCartUI();
+            closeCart();
+            showToast(`Rahmat, ${name}! Buyurtmangiz (${payMethod}) qabul qilindi. Tez orada ${phone} raqamiga bog‘lanamiz.`);
+            e.target.reset();
+        }
+
+        // Gold Price Calculator
+        function openCalcModal() {
+            calculateGold();
+            document.getElementById('calcModal').classList.remove('hidden');
+        }
+
+        function closeCalcModal() {
+            document.getElementById('calcModal').classList.add('hidden');
+        }
+
+        function calculateGold() {
+            const rate = parseFloat(document.getElementById('calcProba').value) || 0;
+            const weight = parseFloat(document.getElementById('calcWeight').value) || 0;
+            const total = Math.round(rate * weight);
+            const monthly = Math.round(total / 12);
+
+            document.getElementById('calcResult').textContent = formatSum(total);
+            document.getElementById('calcMonthly').textContent = `12 oyga: ~${formatSum(monthly)} / oy`;
+        }
+
+        // Toast notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // Initial render
+        renderProducts(products);
+    </script>
+</body>
+</html>
